@@ -1,7 +1,7 @@
 // No backend in the demo: orders live in this browser only.
 import type { CartLine } from "./pricing";
 
-export type Order = { id: string; email: string; total: number; lines: CartLine[] };
+export type Order = { id: string; email: string; total: number; shipping: number; lines: CartLine[] };
 
 const key = (id: string) => `tostado-order-${id}`;
 
@@ -18,7 +18,8 @@ export function saveOrder(order: Omit<Order, "id">) {
 export function loadOrder(id: string): Order | undefined {
   try {
     const raw = localStorage.getItem(key(id));
-    return raw ? JSON.parse(raw) : undefined;
+    // Orders saved before shipping was kept apart have none.
+    return raw ? { shipping: 0, ...JSON.parse(raw) } : undefined;
   } catch {
     return undefined;
   }
